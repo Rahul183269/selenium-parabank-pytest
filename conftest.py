@@ -2,7 +2,7 @@ import pytest
 import os
 from pathlib import Path
 from datetime import datetime
-
+from pages.login_page import LoginPage
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -35,6 +35,10 @@ def driver():
     yield browser
 
     browser.quit()
+
+@pytest.fixture
+def login_page(driver):
+    return LoginPage(driver)
 
 
 @pytest.hookimpl(hookwrapper=True)

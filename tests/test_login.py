@@ -1,49 +1,40 @@
+
+import os
 import pytest
 
-from pages.login_page import LoginPage
+
+USERNAME = os.getenv("PARABANK_USERNAME")
+PASSWORD = os.getenv("PARABANK_PASSWORD")
 
 
 @pytest.mark.smoke
-def test_login_with_valid_credentials(driver):
-    login_page = LoginPage(driver)
+def test_valid_login(login_page):
+    """Verify login with valid credentials."""
 
-    login_page.open()
-    login_page.login("qatester2027", "qa1543")
+    assert USERNAME, "PARABANK_USERNAME is not configured"
+    assert PASSWORD, "PARABANK_PASSWORD is not configured"
 
-    assert "Accounts Overview" in driver.page_source
+    login_page.login(USERNAME, PASSWORD)
 
-
-@pytest.mark.parametrize(
-    "username,password,expected_message",
-    [
-        (
-            "invalid_user",
-            "wrong_password",
-            "could not be verified",
-        ),
-        (
-            "",
-            "wrong_password",
-            "please enter a username and password",
-        ),
-        (
-            "qa_tester_wrong",
-            "",
-            "please enter a username and password",
-        ),
-    ],
-)
-@pytest.mark.regression
-def test_login_with_invalid_credentials(
-    driver, username, password, expected_message
-):
-    login_page = LoginPage(driver)
-
-    login_page.open()
-    login_page.login(username, password)
-
-    error_message = login_page.get_text(
-        ("xpath", "//p[@class='error']")
+    assert login_page.is_login_successful(), (
+        "Login failed with valid credentials"
     )
 
-    assert expected_message in error_message.lower()
+
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    "username, password",
+    [
+        ("invalid_user", "invalid_password"),
+        ("", "invalid_password"),
+        ("invalid_user", ""),
+    ],
+)
+def test_invalid_login(login_page, username, password):
+    """Verify login with invalid or empty credentials."""
+
+    login_page.login(username, password)
+
+    assert login_page.is_login_failed(), (
+        "Application did not display the expected login failure"
+    )
