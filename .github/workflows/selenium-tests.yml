@@ -1,3 +1,4 @@
+
 name: Selenium E2E Tests
 
 on:
@@ -25,10 +26,11 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Run tests
-  env:
-    PARABANK_USERNAME: ${{ secrets.PARABANK_USERNAME }}
-    PARABANK_PASSWORD: ${{ secrets.PARABANK_PASSWORD }}
-  run: pytest -v --html=reports/report.html --self-contained-html
+        env:
+          PARABANK_USERNAME: ${{ secrets.PARABANK_USERNAME }}
+          PARABANK_PASSWORD: ${{ secrets.PARABANK_PASSWORD }}
+        run: pytest -v --html=reports/report.html --self-contained-html
+
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
