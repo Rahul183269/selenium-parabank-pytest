@@ -172,6 +172,21 @@ The workflow includes:
 - Add cross-browser execution.
 - Enhance logging and failure reporting.
 
+## Test Execution Evidence
+
+### GitHub Actions CI/CD
+
+![GitHub Actions Success](docs/images/github-actions.png)
+
+### Automated Test Results
+
+![Pytest Results](docs/images/test-results.png)
+
+### Project Structure
+
+![Project Structure](docs/images/project-structure.png)
+
+
 ## Author
 
 QA Automation Testing Portfolio Project
