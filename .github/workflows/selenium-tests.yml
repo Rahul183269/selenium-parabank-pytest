@@ -24,10 +24,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
-      - name: Run Selenium tests
-        run: |
-          pytest -v --html=reports/report.html --self-contained-html
-
+      - name: Run tests
+  env:
+    PARABANK_USERNAME: ${{ secrets.PARABANK_USERNAME }}
+    PARABANK_PASSWORD: ${{ secrets.PARABANK_PASSWORD }}
+  run: pytest -v --html=reports/report.html --self-contained-html
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
