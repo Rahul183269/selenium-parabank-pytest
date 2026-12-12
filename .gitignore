@@ -1,0 +1,29 @@
+@"
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Test reports and screenshots
+reports/
+screenshots/
+
+# Local browser drivers
+drivers/
+
+# OS files
+.DS_Store
+Thumbs.db
+"@ | Set-Content -Path .gitignore
