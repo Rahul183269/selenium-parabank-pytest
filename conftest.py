@@ -1,4 +1,5 @@
 import pytest
+import os
 from pathlib import Path
 from datetime import datetime
 
@@ -9,6 +10,15 @@ from selenium.webdriver.chrome.service import Service
 
 @pytest.fixture(scope="function")
 def driver():
+    options = Options()
+
+    if os.getenv("CI"):
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+    else:
+        options.add_argument("--start-maximized")
+
     driver_path = (
         Path(__file__).parent
         / "drivers"
@@ -16,12 +26,11 @@ def driver():
         / "chromedriver.exe"
     )
 
-    service = Service(executable_path=str(driver_path))
-
-    options = Options()
-    options.add_argument("--start-maximized")
-
-    browser = webdriver.Chrome(service=service, options=options)
+    if driver_path.exists() and os.name == "nt":
+        service = Service(executable_path=str(driver_path))
+        browser = webdriver.Chrome(service=service, options=options)
+    else:
+        browser = webdriver.Chrome(options=options)
 
     yield browser
 
@@ -34,9 +43,9 @@ def pytest_runtest_makereport(item, call):
     report = outcome.get_result()
 
     if report.when == "call" and report.failed:
-        driver = item.funcargs.get("driver")
+        browser = item.funcargs.get("driver")
 
-        if driver:
+        if browser:
             screenshot_dir = Path("screenshots")
             screenshot_dir.mkdir(exist_ok=True)
 
@@ -45,5 +54,5 @@ def pytest_runtest_makereport(item, call):
                 screenshot_dir / f"{item.name}_{timestamp}.png"
             )
 
-            driver.save_screenshot(str(screenshot_path))
+            browser.save_screenshot(str(screenshot_path))
             print(f"\nFailure screenshot: {screenshot_path}")
